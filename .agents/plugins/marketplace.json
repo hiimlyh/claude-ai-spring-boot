@@ -1,12 +1,14 @@
 {
-  "name": "piomin",
-  "interface": { "displayName": "Piotr Mińkowski" },
+  "name": "hubble",
+  "interface": {
+    "displayName": "Hubble Team"
+  },
   "plugins": [
     {
-      "name": "spring-boot-template",
+      "name": "hubble-spring-boot",
       "source": {
         "source": "url",
-        "url": "https://github.com/piomin/claude-ai-spring-boot.git"
+        "url": "https://github.com/hiimlyh/claude-ai-spring-boot.git"
       },
       "policy": {
         "installation": "AVAILABLE",

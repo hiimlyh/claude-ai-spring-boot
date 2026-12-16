@@ -3,6 +3,8 @@ name: logging-patterns
 description: Java logging best practices with SLF4J, structured logging (JSON), and MDC for request tracing. Includes AI-friendly log formats for AI coding assistant debugging. Use when user asks about logging, debugging application flow, or analyzing logs.
 ---
 
+<!-- Modified by Hubble team, 2026-12-16 (forked from piomin/claude-ai-spring-boot, Apache-2.0) -->
+
 # Logging Patterns Skill
 
 **Rule: JSON is the default log format.** Plain text logging is only for local development with `human-logs` profile. Production, CI/CD, and Kubernetes environments must use structured JSON.
@@ -65,7 +67,7 @@ logging:
 
 Output:
 ```json
-{"@timestamp":"2026-01-29T10:15:30.123Z","level":"INFO","logger_name":"pl.piomin.services.OrderService","message":"Order created","traceId":"abc123def456","spanId":"789xyz","service.name":"order-service"}
+{"@timestamp":"2026-01-29T10:15:30.123Z","level":"INFO","logger_name":"com.hubble.OrderService","message":"Order created","traceId":"abc123def456","spanId":"789xyz","service.name":"order-service"}
 ```
 
 The `traceId` field in JSON logs is the same trace ID visible in Jaeger, Tempo, or any OTel-compatible backend — enabling direct log-to-trace correlation.

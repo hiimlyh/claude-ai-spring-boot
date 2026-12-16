@@ -1,11 +1,12 @@
 {
-  "name": "piomin",
-  "owner": { "name": "Piotr Mińkowski" },
+  "name": "hubble",
+  "owner": { "name": "Hubble Team" },
+  "description": "허블 팀 Claude Code 플러그인 마켓플레이스",
   "plugins": [
     {
-      "name": "spring-boot-template",
-      "source": { "source": "github", "repo": "piomin/claude-ai-spring-boot" },
-      "description": "Enterprise Spring Boot 4.x development with agents, skills, and best practices"
+      "name": "hubble-spring-boot",
+      "source": { "source": "github", "repo": "hiimlyh/claude-ai-spring-boot" },
+      "description": "허블 팀 Spring Boot 4.x 컨벤션 (Gradle Kotlin DSL, Java 25, Spring Modulith, QueryDSL, TDD)"
     }
   ]
 }

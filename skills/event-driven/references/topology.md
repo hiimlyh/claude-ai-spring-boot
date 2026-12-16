@@ -1,3 +1,5 @@
+<!-- Modified by Hubble team, 2026-12-16 (forked from piomin/claude-ai-spring-boot, Apache-2.0) -->
+
 # Topology - Separate Services or a Single Service
 
 The architecture block (`conventions` skill, "Architecture Decision") names the topology. Both use the same four packages per aggregate, so a single service can be split later without changing the code inside them.
@@ -32,7 +34,7 @@ A Maven multi-module build. `<name>` is the parent directory name, as for any ar
 ├── <name>-events/               # <aggregate>.domain.event - records only, no dependencies
 ├── <name>-command-service/
 │   └── src/main/
-│       ├── java/pl/piomin/services/
+│       ├── java/com/hubble/
 │       │   ├── <aggregate>/command/
 │       │   ├── <aggregate>/domain/
 │       │   ├── outbox/          # Outbox, OutboxRelay, topic configuration
@@ -40,7 +42,7 @@ A Maven multi-module build. `<name>` is the parent directory name, as for any ar
 │       └── resources/db/migration/   # write tables and the outbox table
 ├── <name>-query-service/
 │   └── src/main/
-│       ├── java/pl/piomin/services/
+│       ├── java/com/hubble/
 │       │   ├── <aggregate>/projection/
 │       │   ├── <aggregate>/query/
 │       │   ├── config/          # Kafka error handler, dead-letter topic
@@ -59,7 +61,7 @@ A Maven multi-module build. `<name>` is the parent directory name, as for any ar
     <version>4.2.0</version> <!-- use the latest Spring Boot 4.2.x release -->
     <relativePath/>
 </parent>
-<groupId>pl.piomin.services</groupId>
+<groupId>com.hubble</groupId>
 <artifactId>orders</artifactId>
 <version>1.0.0</version>
 <packaging>pom</packaging>
@@ -73,7 +75,7 @@ A Maven multi-module build. `<name>` is the parent directory name, as for any ar
 ```xml
 <!-- both services -->
 <dependency>
-    <groupId>pl.piomin.services</groupId>
+    <groupId>com.hubble</groupId>
     <artifactId>orders-events</artifactId>
     <version>${project.version}</version>
 </dependency>
@@ -144,7 +146,7 @@ When the Compose file also runs the two services, each `depends_on` its database
 One Maven module with the same packages:
 
 ```
-src/main/java/pl/piomin/services/
+src/main/java/com/hubble/
 ├── <aggregate>/
 │   ├── command/
 │   ├── domain/
@@ -173,14 +175,14 @@ Rules:
 
   ```java
   /** Keeps the package split extractable into separate command and query services. */
-  @AnalyzeClasses(packages = "pl.piomin.services", importOptions = ImportOption.DoNotIncludeTests.class)
+  @AnalyzeClasses(packages = "com.hubble", importOptions = ImportOption.DoNotIncludeTests.class)
   class ArchitectureTest {
 
       @ArchTest
       static final ArchRule readSideDoesNotUseWriteSide = noClasses()
               .that().resideInAnyPackage("..query..", "..projection..")
               .should().dependOnClassesThat().resideInAnyPackage("..command..")
-              .orShould().dependOnClassesThat().resideInAPackage("pl.piomin.services..domain");
+              .orShould().dependOnClassesThat().resideInAPackage("com.hubble..domain");
 
       @ArchTest
       static final ArchRule writeSideDoesNotUseReadSide = noClasses()
@@ -198,7 +200,7 @@ Rules:
   </dependency>
   ```
 
-  Write the base package in full (`pl.piomin.services..domain`): `..domain` alone also matches `org.springframework.data.domain`.
+  Write the base package in full (`com.hubble..domain`): `..domain` alone also matches `org.springframework.data.domain`.
 
 ## Quick Reference
 

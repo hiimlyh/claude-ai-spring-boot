@@ -1,14 +1,24 @@
 {
-  "name": "spring-boot-template",
-  "version": "1.4.0",
-  "description": "Enterprise Spring Boot 4.x development skills and best practices for REST APIs, JPA, security, testing, and cloud-native deployment.",
+  "name": "hubble-spring-boot",
+  "version": "1.0.0",
+  "description": "허블 팀 Spring Boot 4.x 컨벤션: Gradle Kotlin DSL, Java 25, Spring Modulith, QueryDSL, TDD. piomin/claude-ai-spring-boot 포크.",
   "author": {
-    "name": "Piotr Mińkowski",
-    "url": "https://github.com/piomin"
+    "name": "Hubble Team",
+    "url": "https://github.com/hiimlyh"
   },
-  "homepage": "https://piotrminkowski.com/2026/03/24/claude-code-template-for-spring-boot/",
-  "repository": "https://github.com/piomin/claude-ai-spring-boot",
+  "homepage": "https://github.com/hiimlyh/claude-ai-spring-boot",
+  "repository": "https://github.com/hiimlyh/claude-ai-spring-boot",
   "license": "Apache-2.0",
-  "keywords": ["spring-boot", "java", "maven", "jpa", "testing", "cqrs", "event-sourcing", "kafka", "kubernetes"],
+  "keywords": [
+    "spring-boot",
+    "java",
+    "gradle",
+    "spring-modulith",
+    "querydsl",
+    "jpa",
+    "testing",
+    "tdd",
+    "hubble"
+  ],
   "skills": "./skills/"
 }

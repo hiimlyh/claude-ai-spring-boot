@@ -1,3 +1,5 @@
+<!-- Modified by Hubble team, 2026-12-16 (forked from piomin/claude-ai-spring-boot, Apache-2.0) -->
+
 # Hexagonal Architecture (DDD / Clean Architecture)
 
 **When it applies** (see the `conventions` skill, "Architecture Decision"): the project's `CLAUDE.md` / `AGENTS.md` says `style: hexagonal`, or an existing project without an architecture block already has `domain` and `adapter/in/web` packages (such a project keeps its own names for the other packages; adapt the `ArchitectureTest`). Hexagonal combined with CQRS or Event Sourcing is **not supported**: those styles follow the `event-driven` skill.
@@ -5,7 +7,7 @@
 ## Packages
 
 ```
-src/main/java/pl/piomin/services/
+src/main/java/com/hubble/
 ├── domain/              # model, value objects, invariants, domain exceptions, repository port interface
 ├── application/
 │   ├── port/in/         # use case interfaces and command records
@@ -183,36 +185,36 @@ Positive and negative cases in every layer (`conventions`).
 
 ```java
 /** Dependencies point inward only. */
-@AnalyzeClasses(packages = "pl.piomin.services", importOptions = ImportOption.DoNotIncludeTests.class)
+@AnalyzeClasses(packages = "com.hubble", importOptions = ImportOption.DoNotIncludeTests.class)
 class ArchitectureTest {
 
     @ArchTest
     static final ArchRule domainHasNoFramework = noClasses()
-            .that().resideInAPackage("pl.piomin.services..domain..")
-            .should().dependOnClassesThat().resideOutsideOfPackages("java..", "pl.piomin.services..domain..");
+            .that().resideInAPackage("com.hubble..domain..")
+            .should().dependOnClassesThat().resideOutsideOfPackages("java..", "com.hubble..domain..");
 
     @ArchTest
     static final ArchRule applicationKnowsNoAdapters = noClasses()
-            .that().resideInAPackage("pl.piomin.services..application..")
+            .that().resideInAPackage("com.hubble..application..")
             .should().dependOnClassesThat().resideInAnyPackage(
-                    "pl.piomin.services..adapter..", "pl.piomin.services..infrastructure..",
+                    "com.hubble..adapter..", "com.hubble..infrastructure..",
                     "jakarta.persistence..", "org.springframework.data..", "org.springframework.web..");
 
     @ArchTest
     static final ArchRule webKnowsNoPersistence = noClasses()
-            .that().resideInAPackage("pl.piomin.services..adapter.in.web..")
+            .that().resideInAPackage("com.hubble..adapter.in.web..")
             .should().dependOnClassesThat().resideInAnyPackage(
-                    "pl.piomin.services..infrastructure..", "jakarta.persistence..",
+                    "com.hubble..infrastructure..", "jakarta.persistence..",
                     "org.springframework.data.jpa..", "org.springframework.data.repository..");
 
     @ArchTest
     static final ArchRule persistenceKnowsNoWeb = noClasses()
-            .that().resideInAPackage("pl.piomin.services..infrastructure..")
-            .should().dependOnClassesThat().resideInAPackage("pl.piomin.services..adapter..");
+            .that().resideInAPackage("com.hubble..infrastructure..")
+            .should().dependOnClassesThat().resideInAPackage("com.hubble..adapter..");
 }
 ```
 
-Always write the base package in full (`pl.piomin.services..domain..`): `..domain..` alone also matches `org.springframework.data.domain`.
+Always write the base package in full (`com.hubble..domain..`): `..domain..` alone also matches `org.springframework.data.domain`.
 
 Check that the test report shows four tests: Surefire 3.5.3 runs no `@ArchTest` field and the build still passes. Keep the version Spring Boot manages (3.5.4 or later).
 

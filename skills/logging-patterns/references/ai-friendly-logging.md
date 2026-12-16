@@ -1,3 +1,5 @@
+<!-- Modified by Hubble team, 2026-12-16 (forked from piomin/claude-ai-spring-boot, Apache-2.0) -->
+
 # AI-Friendly Logging
 
 Log formats that an AI coding assistant can parse when debugging. Part of the `logging-patterns` skill.
@@ -46,7 +48,7 @@ logging:
 {
   "timestamp": "2026-01-29T10:15:30.123Z",
   "level": "INFO",
-  "logger": "pl.piomin.services.OrderService",
+  "logger": "com.hubble.OrderService",
   "message": "Order created",
   "requestId": "req-abc123",
   "traceId": "trace-xyz",

@@ -1,116 +1,87 @@
 ---
 name: conventions
-description: Spring Boot project conventions and mandatory rules. Auto-loads when working with Spring Boot, Java, or Maven projects, and before a new Spring Boot project or REST API is generated - it asks for the architecture style (layered CRUD, hexagonal, CQRS, Event Sourcing) first. Enforces No-Lombok, constructor injection, RestClient, Flyway for relational databases, Problem Details errors, and other standards; adds OpenAPI contract rules when the API is built for a UI.
+description: Hubble team Spring Boot conventions and mandatory rules. Auto-loads when working with Spring Boot, Java, or Gradle code in the Hubble project. The architecture is fixed (Spring Modulith modular monolith under com.hubble, layered inside each module), so it never asks for an architecture style. Enforces Gradle Kotlin DSL, Java 25, No-Lombok, constructor injection, QueryDSL (OpenFeign), Flyway, Problem Details errors, TDD, and human-only git commits.
 ---
 
-# Spring Boot Project Conventions
+<!-- Modified by Hubble team, 2026-12-16 (forked from piomin/claude-ai-spring-boot, Apache-2.0) -->
 
-These conventions apply to ALL code generated or reviewed in the project. Follow them strictly.
+# Hubble Spring Boot Conventions
+
+These conventions apply to ALL code generated or reviewed in the Hubble project. Follow them strictly.
 
 ## When to Use
-- Generating or reviewing any Spring Boot, Java or Maven code in the project (the rules below always apply)
-- Starting a new project or REST API: the Architecture Decision dialog comes first
-- Building an API for a UI: the OpenAPI contract rules apply
-- Not for how to implement a feature (`spring-boot`, `event-driven`) or what to flag in a review (`code-quality`)
+- Generating or reviewing any Spring Boot, Java or Gradle code in the project (the rules below always apply)
+- Adding a module, an entity, a repository, a query or an endpoint
+- Not for how to implement a feature (`spring-boot`, `jpa-patterns`) or what to flag in a review (`code-quality`)
 
-## Architecture Decision
+## Architecture (fixed, never ask)
 
-Decide the architecture style before generating any code. The decision is recorded once in the project's `CLAUDE.md` (`AGENTS.md` in Codex and OpenCode) and followed in every later session.
+Hubble is a **Spring Boot modular monolith built with Spring Modulith**. The architecture is already decided: do not run an architecture dialog, do not ask for a style, and do not generate hexagonal, CQRS or Event Sourcing packages unless the user explicitly asks to change the architecture.
 
-| Situation | Action |
-|-----------|--------|
-| New project: no build file (`pom.xml`, `build.gradle*`) and no architecture block | **Ask**, even when the prompt does not mention architecture |
-| The prompt already states a choice | Skip that question, confirm the choice in one line, ask the remaining ones |
-| The architecture block exists | Never ask again; follow it |
-| Existing project without the block | Layered CRUD, or hexagonal when it already has `domain` and `adapter/in/web` packages; ask only when the user requests CQRS or Event Sourcing |
-
-The architecture block is a `## Architecture` section that has a `style:` line. A `## Architecture` heading without `style:` is a description, not a decision.
-
-**Who asks.** The dialog runs in the main conversation, one question at a time, with the default listed first. A subagent that is started without a decision does not ask and does not generate code: it stops and returns the question to the main conversation.
-
-| # | Question | Options (default first) | Asked when |
-|---|----------|-------------------------|------------|
-| 1 | Architecture style | Layered CRUD / Hexagonal / CQRS / CQRS + Event Sourcing | always |
-| 2 | Scope | Which aggregates or bounded contexts | style is CQRS or Event Sourcing |
-| 3 | Topology | Separate command and query services / Single service | style is CQRS or Event Sourcing |
-| 4 | Event transport | Apache Kafka / In-process events (Spring Modulith) | style is CQRS and topology is single service; separate services always use Kafka, and an event-sourced single service reads its event store directly |
-| 5 | Read model store | PostgreSQL / another store named by the user | style is CQRS or Event Sourcing |
-| 6 | Event store | PostgreSQL append-only table / Axon Framework | style is Event Sourcing |
-
-With question 1, state the cost, one line per style:
-
-> Hexagonal: more code: ports, a separate JPA entity and hand-written mappers.
-> CQRS: a query right after a command may still return the old state (eventual consistency), and there is more code: commands, queries, handlers, events and projections.
-> Event Sourcing adds event versioning: a published event is never changed, so every change to it needs a new version.
-
-If the user picks layered CRUD or hexagonal, ask nothing else.
-
-**CQRS or Event Sourcing for an API built for a UI** (see "REST API Built for a UI"): supported. The aggregates in `scope` become command resources of the UI contract: actions instead of `PUT` and `DELETE`, `allowedActions` in the read model, and a gateway in front of separate services (`spring-boot` skill, `references/ui-contract.md` section 12). Say this with the cost of question 1. The UI must support command resources (crud-ui-blueprint's `docs/API-CONTRACT.md` section 11).
-
-**Axon Framework.** When the user picks it, the `event-driven` skill, `references/axon.md`, continues the dialog before any code: it selects the Axon version that fits the project's Spring Boot version, tells the user which one, and asks whether events are stored in Axon Server or in PostgreSQL.
-
-**Record the decision** before generating code. Create the file if the project has none, and keep the rest of an existing file:
+The project's `CLAUDE.md` records it as:
 
     ## Architecture
-    style: cqrs-event-sourcing
-    scope: Order, Payment
-    topology: separate-services
-    transport: kafka
-    read-store: postgresql
-    event-store: postgresql
+    style: layered-crud
+    structure: spring-modulith
+    modules: common, messenger, issue, doc, booking
+    transport: in-process
 
-| Key | Values |
-|-----|--------|
-| `style` | `layered-crud`, `hexagonal`, `cqrs`, `cqrs-event-sourcing` |
-| `scope` | aggregate or bounded context names |
-| `topology` | `separate-services`, `single-service` |
-| `transport` | `kafka`, `in-process` (always `in-process` for an event-sourced single service) |
-| `read-store` | `postgresql`, or the store the user named |
-| `event-store` | Event Sourcing only: `postgresql`, `axon` (then also `axon-version`, `axon-event-store`: `axon-server` or `postgresql`, and with `postgresql` the `axon-storage-engine` and its licence) |
+`style: layered-crud` means every other skill treats each module as layered CRUD.
 
-Layered CRUD is recorded as the single line `style: layered-crud` and hexagonal as the single line `style: hexagonal`, so a subagent or a later session does not ask again. Record a decision only after the dialog ran: an existing project without the block stays layered CRUD or hexagonal as it is, and gets no block added.
+**Modules.** Every direct sub-package of `com.hubble` is an application module:
 
-**What each style replaces.** Every rule in this skill applies to every style, except:
+| Module | Package | Role |
+|--------|---------|------|
+| common | `com.hubble.common` | shared kernel: configuration, errors, base types, `JPAQueryFactory` |
+| messenger | `com.hubble.messenger` | business module |
+| issue | `com.hubble.issue` | business module |
+| doc | `com.hubble.doc` | business module |
+| booking | `com.hubble.booking` | business module |
 
-| Rule | Layered CRUD | Hexagonal | CQRS | CQRS + Event Sourcing |
-|------|--------------|-----------|------|-----------------------|
-| Layering and packages | Controller → Service → Repository (`spring-boot` skill, Architecture Patterns) | Controller → use case → repository port ← persistence adapter, in `domain`, `application`, `infrastructure`, `adapter/in/web` packages | Controller → handler → repository, in `command`, `query`, `domain`, `projection` packages | as CQRS; handlers use the event store, not a repository |
-| `@Transactional(readOnly = true)` at service class level | applies | `readOnly = true` on application services, `@Transactional` on mutating methods; never on domain, controllers or persistence adapters | `@Transactional` on command handlers, `@Transactional(readOnly = true)` on query handlers | as CQRS |
-| Request records | `<Resource>CreateRequest`, `<Resource>UpdateRequest` | `<Resource>CreateRequest`, `<Resource>UpdateRequest` in `adapter/in/web`, mapped to command records | command records (`Create<Resource>Command`, ...) | command records named after what the user does (`PayOrderCommand`) |
-| What a write returns | the record (`<Resource>Response`) | the record (`<Resource>Response`), built in the web adapter | `CommandResult` with the id and the new `version`; only queries return `<Resource>Response` | as CQRS; 201 for a new aggregate, 202 for every other command |
-| JPA entities with `@Version`, 409 on a lost update | applies | `@Version` on a separate `<X>JpaEntity`, the domain object carries a plain `version`; 409 | applies on the write side | no JPA on the write side; a version conflict on append to the event store is the 409 |
-| Identity columns for ids | every table | every table; the id is generated on `<X>JpaEntity` and copied to the domain object | write side only; a read-model table takes its id from the events | none; an aggregate id is a `UUID` created by the application |
+A new module is a new direct sub-package of `com.hubble`; add it to the `modules:` line in `CLAUDE.md`.
 
-When the style is `cqrs` or `cqrs-event-sourcing`, load the `event-driven` skill and follow it. It holds the topology, the CQRS and Event Sourcing rules, Axon, Kafka and testing.
+**Inside a module: layered.** Controller → Service → Repository. Types in the module's top-level package are its public API; everything in sub-packages (for example `com.hubble.issue.internal`) is internal to the module.
 
-When the style is `hexagonal`, load the `spring-boot` skill, `references/architecture.md`, and follow it. Hexagonal combined with CQRS or Event Sourcing is not supported.
+**Between modules:**
+- Use only another module's public API (types in its top-level package), never its internal packages, entities or repositories
+- Prefer events for cross-module side effects: publish with `ApplicationEventPublisher`, listen with `@ApplicationModuleListener`; events are Java records in the publishing module's top-level package
+- No cyclic dependencies between modules
+- Every module may depend on `common`; `common` depends on no business module
+- No JPA relationships (`@ManyToOne`, `@OneToMany`, ...) across modules: reference another module's aggregate by its id only
+
+**Modularity tests (mandatory):**
+- `ModularityTests` in `com.hubble` runs `ApplicationModules.of(HubbleApplication.class).verify()`; it must stay green
+- Module integration tests use `@ApplicationModuleTest`; event flows are tested with `Scenario`
+
+Do not use Kafka or a separate event store. The `event-driven` skill applies only when the user asks for it.
 
 ## Mandatory Rules
 
+- **Gradle Kotlin DSL** for the build: dependencies go in `backend/build.gradle.kts`; run builds from `backend/` with the wrapper (`./gradlew test`, `./gradlew build`); never Maven, `pom.xml` or `mvn`
+- **Group ID**: `com.hubble`; **artifact / root project name**: `hubble`; **base package**: `com.hubble`
+- **Java 25** toolchain; use modern Java (records, sealed types, pattern matching, `switch` expressions)
 - **No Lombok** — write explicit constructors, getters, setters; use `LoggerFactory.getLogger()` for loggers
 - **Constructor injection** — never `@Autowired`, not on fields, setters or in test classes; test classes take their beans as constructor parameters (JUnit 5 + Spring resolve them)
+- **QueryDSL** from the OpenFeign fork only: `io.github.openfeign.querydsl:querydsl-jpa` and `querydsl-apt` (classifier `jakarta`), both at the version pinned in `build.gradle.kts`; never `com.querydsl`. One `JPAQueryFactory` bean lives in `common`. Use Spring Data derived queries for simple lookups and QueryDSL for dynamic or complex queries, in a `<Entity>RepositoryCustom` interface with a `<Entity>RepositoryCustomImpl` next to the repository. Generated Q-classes are build output; never commit or edit them
 - **RestClient** over RestTemplate/WebClient for blocking HTTP calls
 - **RestTestClient** with `@AutoConfigureRestTestClient` for integration tests
-- **Testcontainers** with `@ServiceConnection` (not `@DynamicPropertySource`)
+- **Testcontainers** with `@ServiceConnection` (not `@DynamicPropertySource`), using the same PostgreSQL image as `compose.yaml` (`postgres:18`)
 - **Jakarta Persistence** (not `javax.persistence`)
 - **Jackson 3** (`tools.jackson`): inject `JsonMapper`, not `ObjectMapper`; `@JacksonComponent` replaces `@JsonComponent`; only `com.fasterxml.jackson.annotation` keeps its old package
 - **Boot 4 starters**: `spring-boot-starter-webmvc` (not `-web`), `spring-boot-starter-aspectj` (not `-aop`), test starters `spring-boot-starter-<technology>-test`
 - **Java records** for DTOs: `<Resource>Response`, `<Resource>CreateRequest`, `<Resource>UpdateRequest`; controllers never expose entities
-- **Maven** for dependency management
-- **Group ID**: `pl.piomin.services`
-- **Artifact name** = parent directory name
-- **Semantic versioning** from `1.0.0` — PATCH by default, MINOR for a backward-compatible feature, MAJOR for a breaking API change; every OpenAPI contract change bumps the version
-- **Docker Compose** for local dependencies
-- **CI pipeline** — generate CI/CD config; detect existing CI setup (`.github/workflows/`, `.circleci/`, `.gitlab-ci.yml`) and match it, or default to a sensible choice
+- **Docker Compose** for local dependencies (`backend/compose.yaml`)
+- **TDD** — write a failing test first (red), then the least code that makes it pass (green), then refactor with the tests green; no production code without a test that needed it
 - **Tests** — always write both positive and negative test cases
-- Update `README.md` on each new version
+- **Git** — never run `git commit`, `git push`, `git merge` or `git rebase`; a human does that. When work is done, list the changed files and suggest a commit message instead
+- Update `README.md` every sprint
 
 ## Code Quality Standards
 
-- Use latest Spring Boot 4.x and Java 21+
+- Use latest Spring Boot 4.x and Java 25
 - `@Transactional(readOnly = true)` at service class level, `@Transactional` on mutating methods
 - `@Valid @RequestBody` on all POST/PUT endpoints
-- `@RestControllerAdvice` for global exception handling
+- `@RestControllerAdvice` for global exception handling (in `common`)
 - Return `ResponseEntity` with proper status codes (201 Created, 204 No Content)
 - `@ConfigurationProperties` for type-safe config (no raw `@Value` for groups)
 - `@HttpExchange` interfaces for declarative HTTP clients
@@ -123,37 +94,22 @@ When the style is `hexagonal`, load the `spring-boot` skill, `references/archite
 
 ## REST API Built for a UI (OpenAPI Contract)
 
-Decide first whether these rules apply. They are **required only when the API is built for a UI** (or another client) that is generated from its OpenAPI contract; they cost extra code and tests that a plain API does not need.
-
-| Situation | Action |
-|-----------|--------|
-| The user says the API backs a web UI or generated clients; the project's `CLAUDE.md` / `AGENTS.md` names a UI (e.g. a `crud-ui-blueprint` UI); the repo has `contract/openapi.json`, `docs/API-CONTRACT.md` or `docs/DEPLOY-CONVENTION.md` | **Load the `spring-boot` skill, `references/ui-contract.md`, and follow it** |
-| Service-to-service API, internal API, or no client is generated from the contract | **Optional** - the general rules above are enough; use a rule from `ui-contract.md` only when the user asks for it |
-| Unsure | Ask once whether a UI or generated client will consume the API |
-
-`references/ui-contract.md` is the single source of these rules: `/api` base path without CORS, operationIds, the springdoc 3 contract exported to `contract/openapi.json` and checked in CI, the fixed `FieldError` codes, `PUT` with a required `version`, filters, `Reference {id, label}` relations, Keycloak realm layout, public `health`/`info`, the README "Connect a UI" section, the deployment shared with the UI repo (`deploy/` overlays, no host or secret in git), and, for CQRS or Event Sourcing, command resources (section 12). Where it differs from the defaults above (e.g. `/api` instead of `/api/v1`), it wins; the project's own copies of `docs/API-CONTRACT.md` and `docs/DEPLOY-CONVENTION.md` win over both.
+Not applied in Hubble for now. The API contract with the React frontend is decided in a later step. Use a rule from the `spring-boot` skill, `references/ui-contract.md`, only when the user asks for it.
 
 ## Relational Database Schema (Flyway)
 
-Decide first whether Flyway applies:
-
-| Situation | Action |
-|-----------|--------|
-| JDBC/JPA with a Flyway-supported relational database (PostgreSQL, MySQL, MariaDB, Oracle, SQL Server, DB2, H2, ...) | **Use Flyway** |
-| Project already uses Liquibase | Keep Liquibase, do not add Flyway |
-| No persistence, NoSQL only (MongoDB, Redis, Cassandra, Elasticsearch), or a database Flyway does not support | **Skip Flyway** - no dependency, no `db/migration`, no `spring.flyway.*` |
-
-When Flyway applies:
+Hubble uses PostgreSQL with Flyway:
 
 - Flyway owns the schema (`src/main/resources/db/migration`); Hibernate only validates it (`spring.jpa.hibernate.ddl-auto: validate`). Never use `update`/`create` outside tests
-- Dependencies: `spring-boot-starter-flyway` plus the database module (e.g. `flyway-database-postgresql`)
-- `application.yml`: `ddl-auto: validate`, `open-in-view: false`, and the database in the readiness probe (`management.endpoint.health.group.readiness.include: readinessState,db`). Flyway defaults need no `spring.flyway.*` keys (exception: a CQRS single service with `command` and `query` schemas sets `spring.flyway.schemas`, see the `event-driven` skill)
-- IDs are standard identity columns mapped with `GenerationType.IDENTITY`: `GENERATED BY DEFAULT AS IDENTITY` (PostgreSQL, Oracle, DB2, H2), `AUTO_INCREMENT` (MySQL/MariaDB), `IDENTITY` (SQL Server); not `SERIAL`/`BIGSERIAL`
+- Dependencies: `spring-boot-starter-flyway` plus `flyway-database-postgresql`
+- `application.yaml`: `ddl-auto: validate`, `open-in-view: false`, and the database in the readiness probe (`management.endpoint.health.group.readiness.include: readinessState,db`). Flyway defaults need no `spring.flyway.*` keys
+- IDs are standard identity columns mapped with `GenerationType.IDENTITY`: `GENERATED BY DEFAULT AS IDENTITY`; not `SERIAL`/`BIGSERIAL`
 - Never edit an applied migration; every change is one new file `V<n>__<description>.sql`
 - Every entity change ships with its migration in the same commit
 - A new `NOT NULL` column gets a `DEFAULT` or a backfill, so existing rows keep working
 - Name constraints and indexes explicitly (`pk_`, `uk_`, `ck_`, `fk_`, `ix_`); index every foreign key column; a unique constraint the API reports as a 409 conflict is referenced by name from the exception handler
 - Column `DEFAULT`s match entity defaults; validation rules get a matching DB `CHECK`
+- Tables are owned by one module; a module never reads or writes another module's tables directly
 - Integration tests use Testcontainers with the production database and assert that all migrations were applied
 
 Details and examples: `spring-boot` skill, `references/data.md` (Database Migrations).

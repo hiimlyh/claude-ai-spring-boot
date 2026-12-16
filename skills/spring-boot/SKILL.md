@@ -3,6 +3,8 @@ name: spring-boot
 description: Spring Boot 4.x / Java 21+ development reference - REST controllers and Problem Details errors, Spring Data JPA, Spring Security 7, Jackson 3, RestClient, testing slices, Actuator and OpenTelemetry, Spring Cloud, Kubernetes/OpenShift deployment with Skaffold, Spring AI, and the OpenAPI contract for APIs built for a UI. Use when writing, extending or migrating a Spring Boot application (Boot 3 to 4), adding an endpoint, security, configuration, build or deployment setup, or when the user asks how to do something in Spring Boot 4.
 ---
 
+<!-- Modified by Hubble team, 2026-12-16 (forked from piomin/claude-ai-spring-boot, Apache-2.0) -->
+
 # Spring Boot Skill
 
 Enterprise Spring Boot 4.x development with focus on clean architecture and production-ready code.
@@ -250,7 +252,7 @@ Structure and layering below are for layered CRUD, the default style. A project 
 
 **Project Structure:**
 ```
-src/main/java/pl/piomin/services/
+src/main/java/com/hubble/
 ├── controller/     # REST endpoints
 ├── service/        # Business logic
 ├── repository/     # Data access

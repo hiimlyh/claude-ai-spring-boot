@@ -1,31 +1,40 @@
-# Spring Boot Plugin for Claude Code (v1.4.0)
+> piomin/claude-ai-spring-boot 포크, 허블 팀용으로 수정
+>
+> Modified by Hubble team, 2026-12-16. Original work Copyright 2026 Piotr Mińkowski, licensed under Apache-2.0 (see `LICENSE`).
+
+# Hubble Spring Boot Plugin for Claude Code (v1.0.0)
+
+## Modifications by Hubble team
+
+Changed from upstream [piomin/claude-ai-spring-boot](https://github.com/piomin/claude-ai-spring-boot) on 2026-12-16 (Apache-2.0, section 4(b)). Markdown files also carry a "Modified by Hubble team" comment at the top; JSON files cannot hold comments, so they are listed here.
+
+- `.claude-plugin/plugin.json`, `.claude-plugin/marketplace.json`, `.codex-plugin/plugin.json`, `.agents/plugins/marketplace.json` — renamed to `hubble-spring-boot` / `hubble`, version 1.0.0
+- `skills/conventions/SKILL.md` — Hubble conventions: Spring Modulith (fixed), Gradle Kotlin DSL, Java 25, QueryDSL, TDD, human-only git commits
+- `agents/spring-boot-engineer.md` — same rules; hexagonal / CQRS guidance removed
+- `skills/spring-boot/SKILL.md`, `skills/spring-boot/references/architecture.md`, `skills/spring-boot/references/data.md`, `skills/jpa-patterns/references/entity-design.md`, `skills/jpa-patterns/references/lazy-loading.md`, `skills/logging-patterns/SKILL.md`, `skills/logging-patterns/references/ai-friendly-logging.md`, `skills/event-driven/references/topology.md` — example package `pl.piomin.services` → `com.hubble`
+- `README.md` — this notice, title, install instructions
 
 A Claude Code plugin with production-ready skills and agents for building Spring Boot 4.x / Java 21+ applications. Install the plugin and start generating your app — the skills and agents guide Claude to follow best practices for REST APIs with Problem Details errors, a selectable architecture style (layered CRUD, hexagonal, CQRS, or CQRS with Event Sourcing), JPA, Flyway database migrations, security, testing, cloud-native deployment, and Kubernetes.
 
 ## Installation
 
-Install from Anthropic marketplace
+In Claude Code:
+
+```shell
+/plugin install hubble-spring-boot --marketplace hiimlyh/claude-ai-spring-boot
+```
+
+Or from the terminal:
 
 ```bash
-claude plugin install spring-boot-template@piomin
-```
-
-Or install directly from repository
-
-``` 
-claude plugin marketplace add piomin/claude-ai-spring-boot
-claude plugin install spring-boot-template@piomin
-```
-
-Then run Claude Code and type:
-```shell
-/plugin
+claude plugin marketplace add hiimlyh/claude-ai-spring-boot
+claude plugin install hubble-spring-boot@hubble
 ```
 
 To test locally during development:
 
 ```bash
-claude --plugin-dir /path/to/claude-ai-spring-boot
+claude --plugin-dir ~/hubble-claude-plugin
 ```
 
 ### Using the skills with Codex

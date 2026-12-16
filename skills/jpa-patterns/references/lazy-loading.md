@@ -1,3 +1,5 @@
+<!-- Modified by Hubble team, 2026-12-16 (forked from piomin/claude-ai-spring-boot, Apache-2.0) -->
+
 # Lazy Loading
 
 Fetch types, `LazyInitializationException` and how to load relations safely. Part of the `jpa-patterns` skill.
@@ -82,7 +84,7 @@ public class OrderService {
 // ✅ Avoid lazy loading entirely - query only what you need
 public interface OrderRepository extends JpaRepository<Order, Long> {
 
-    @Query("SELECT new pl.piomin.services.dto.OrderSummary(o.id, o.status, SIZE(o.items)) " +
+    @Query("SELECT new com.hubble.dto.OrderSummary(o.id, o.status, SIZE(o.items)) " +
            "FROM Order o WHERE o.id = :id")
     Optional<OrderSummary> findSummaryById(@Param("id") Long id);
 }

@@ -1,3 +1,5 @@
+<!-- Modified by Hubble team, 2026-12-16 (forked from piomin/claude-ai-spring-boot, Apache-2.0) -->
+
 # Entity Design and Modern Hibernate
 
 Entity mapping rules and Hibernate 6/7 features. Part of the `jpa-patterns` skill.
@@ -171,7 +173,7 @@ public record ProductSummary(Long id, String name, BigDecimal price) {}
 
 public interface ProductRepository extends JpaRepository<Product, Long> {
 
-    @Query("SELECT new pl.piomin.services.dto.ProductSummary(p.id, p.name, p.price) " +
+    @Query("SELECT new com.hubble.dto.ProductSummary(p.id, p.name, p.price) " +
            "FROM Product p WHERE p.price > :minPrice")
     List<ProductSummary> findExpensiveProducts(@Param("minPrice") BigDecimal minPrice);
 }
