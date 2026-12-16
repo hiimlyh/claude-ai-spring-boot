@@ -7,6 +7,15 @@
       "name": "hubble-spring-boot",
       "source": { "source": "url", "url": "https://github.com/hiimlyh/claude-ai-spring-boot.git" },
       "description": "허블 팀 Spring Boot 4.x 컨벤션 (Gradle Kotlin DSL, Java 25, Spring Modulith, QueryDSL, TDD)"
+    },
+    {
+      "name": "superpowers",
+      "source": {
+        "source": "url",
+        "url": "https://github.com/obra/superpowers.git",
+        "sha": "522986dabe61efd8bee711a6ffe30df679cf6195"
+      },
+      "description": "obra/superpowers v7.1.0 (허블 팀 고정 버전: TDD, 디버깅, 계획 스킬)"
     }
   ]
 }
